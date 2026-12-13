@@ -1,11 +1,12 @@
-#See https://aka.ms/customizecontainer to learn how to customize your debug container and how Visual Studio uses this Dockerfile to build your images for faster debugging.
+# Build:  docker build -f ETLWebApi/Dockerfile -t etl-webapi .   (run from the repository root)
+# Run:    docker run -p 8080:8080 -e ConnectionStrings__DefaultConnection="<connection string>" etl-webapi
 
-FROM mcr.microsoft.com/dotnet/aspnet:6.0 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+USER $APP_UID
 WORKDIR /app
-EXPOSE 80
-EXPOSE 443
+EXPOSE 8080
 
-FROM mcr.microsoft.com/dotnet/sdk:6.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 COPY ["ETLWebApi/ETLWebApi.csproj", "ETLWebApi/"]

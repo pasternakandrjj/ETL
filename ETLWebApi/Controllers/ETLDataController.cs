@@ -8,53 +8,49 @@ namespace ETLWebApi.Controllers
     [Route("[controller]")]
     public class ETLDataController : ControllerBase
     {
-        private readonly ILogger<ETLDataController> _logger;
+        private const int TopCount = 100;
 
-        private readonly IETLDataService _iETLDataService;
+        private readonly IETLDataService _service;
 
-        public ETLDataController(ILogger<ETLDataController> logger, IETLDataService iETLDataService)
+        public ETLDataController(IETLDataService service)
         {
-            _logger = logger;
-            _iETLDataService = iETLDataService;
+            _service = service;
         }
 
-        //7129 rows being written
-        [HttpGet("ImportData")]
-        public async Task<IActionResult> ImportDataAsync()
+        /// <summary>Imports the CSV file, replacing previously imported data.</summary>
+        [HttpPost("ImportData")]
+        public async Task<ActionResult<ImportResult>> ImportDataAsync(CancellationToken cancellationToken)
         {
-            try
-            {
-                await _iETLDataService.ImportDataAsync();
-                return Ok("Data imported successfully");
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, "Error importing data: " + ex.Message);
-            }
+            return Ok(await _service.ImportDataAsync(cancellationToken));
         }
 
+        /// <summary>PULocationID with the highest average tip amount.</summary>
         [HttpGet("LocationWithHighestTipAmount")]
-        public async Task<int> FindLocationWithHighestTipAmountAsync()
+        public async Task<ActionResult<int>> FindLocationWithHighestTipAmountAsync(CancellationToken cancellationToken)
         {
-            return await _iETLDataService.FindPULocationIdAsync();
+            var location = await _service.FindLocationWithHighestAverageTipAsync(cancellationToken);
+            return location is null ? NotFound() : Ok(location.Value);
         }
 
+        /// <summary>Top 100 trips by distance.</summary>
         [HttpGet("LongestTripsByDistance")]
-        public async Task<IEnumerable<ETLData>> FindLongestTripDistanceAsync()
+        public Task<IReadOnlyList<ETLData>> FindLongestTripsByDistanceAsync(CancellationToken cancellationToken)
         {
-            return await _iETLDataService.FindLongestTripDistanceAsync();
+            return _service.FindLongestTripsByDistanceAsync(TopCount, cancellationToken);
         }
 
+        /// <summary>Top 100 trips by time spent travelling.</summary>
         [HttpGet("LongestTripsByTimeSpent")]
-        public IEnumerable<ETLData> FindLongestTimeSpentTravelling()
+        public Task<IReadOnlyList<ETLData>> FindLongestTripsByTimeSpentAsync(CancellationToken cancellationToken)
         {
-            return _iETLDataService.FindLongestTimeSpentTravelling();
+            return _service.FindLongestTripsByTimeSpentAsync(TopCount, cancellationToken);
         }
 
+        /// <summary>All trips that started at the given pickup location.</summary>
         [HttpGet("SearchByPULocationId")]
-        public async Task<IEnumerable<ETLData>> GetDatasFilteredByPULocationIdAsync(int pULocationId)
+        public Task<IReadOnlyList<ETLData>> GetByPULocationIdAsync(int pULocationId, CancellationToken cancellationToken)
         {
-            return await _iETLDataService.GetDatasAsync(pULocationId);
+            return _service.GetByPULocationIdAsync(pULocationId, cancellationToken);
         }
     }
 }
