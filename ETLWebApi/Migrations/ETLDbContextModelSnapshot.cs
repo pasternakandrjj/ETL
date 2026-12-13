@@ -17,10 +17,10 @@ namespace ETLWebApi.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "6.0.30")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
-            SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder, 1L, 1);
+            SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
             modelBuilder.Entity("ETLWebApi.Models.ETLData", b =>
                 {
@@ -28,7 +28,7 @@ namespace ETLWebApi.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("DOLocationID")
                         .HasColumnType("int");
@@ -36,23 +36,26 @@ namespace ETLWebApi.Migrations
                     b.Property<DateTime>("DropoffDatetime")
                         .HasColumnType("datetime2");
 
-                    b.Property<double>("FareAmount")
-                        .HasColumnType("float");
+                    b.Property<decimal>("FareAmount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
 
                     b.Property<int>("PULocationID")
                         .HasColumnType("int");
 
-                    b.Property<int>("PassengerCount")
+                    b.Property<int?>("PassengerCount")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("PickupDatetime")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("StoreAndFwdFlag")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
 
-                    b.Property<double>("TipAmount")
-                        .HasColumnType("float");
+                    b.Property<decimal>("TipAmount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
 
                     b.Property<double>("TripDistance")
                         .HasColumnType("float");

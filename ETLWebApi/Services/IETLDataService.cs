@@ -1,17 +1,17 @@
-﻿using ETLWebApi.Models;
+using ETLWebApi.Models;
 
 namespace ETLWebApi.Services
 {
     public interface IETLDataService
     {
-        Task ImportDataAsync();
+        Task<ImportResult> ImportDataAsync(CancellationToken cancellationToken = default);
 
-        Task<int> FindPULocationIdAsync();
+        Task<int?> FindLocationWithHighestAverageTipAsync(CancellationToken cancellationToken = default);
 
-        Task<IEnumerable<ETLData>> FindLongestTripDistanceAsync();
+        Task<IReadOnlyList<ETLData>> FindLongestTripsByDistanceAsync(int count, CancellationToken cancellationToken = default);
 
-        IEnumerable<ETLData> FindLongestTimeSpentTravelling();
+        Task<IReadOnlyList<ETLData>> FindLongestTripsByTimeSpentAsync(int count, CancellationToken cancellationToken = default);
 
-        Task<IEnumerable<ETLData>> GetDatasAsync(int pULocationId);
+        Task<IReadOnlyList<ETLData>> GetByPULocationIdAsync(int puLocationId, CancellationToken cancellationToken = default);
     }
 }
